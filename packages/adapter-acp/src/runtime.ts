@@ -261,6 +261,12 @@ export interface AcpAgentConfig {
   readonly command: string
   readonly args?: readonly string[]
   readonly env?: Readonly<Record<string, string>>
+  /**
+   * What of the host's environment the agent process starts from, read at
+   * every spawn; `env` and the agent's secrets go on top. Supplied by the
+   * host, not the registry. Unset: all of `process.env`.
+   */
+  readonly baseEnv?: () => Readonly<Record<string, string | undefined>>
   /** Keep a no-close peer shared; its retained state is reaped after the last handle closes. */
   readonly sharedSessionProcess?: boolean
   /**
@@ -1139,6 +1145,7 @@ export class AcpRuntime implements AgentRuntime {
       command: config.command,
       args: config.args ?? [],
       ...(config.env ? { env: config.env } : {}),
+      ...(config.baseEnv ? { baseEnv: config.baseEnv } : {}),
       ...(config.cwd ? { cwd: config.cwd } : {}),
       // Secrets are read at spawn, not at registration: a key stored after
       // the app started must reach the next process without a restart.
