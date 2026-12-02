@@ -6957,3 +6957,25 @@ one: a session branch pushed for review would then read as merged when main
 has none of it. The archive setting never forces.
 - **The conflict bar is raised by the tree, not only by a verb (#2442).** History found a checkout mid-merge and said nothing, because the bar came only from the pane's own merge call and a re-read could only withdraw it. A read now raises it from `git/status`: conflicted files, or a merge, cherry-pick or revert waiting for its commit. To offer **Abort merge** for a merge it did not start, the pane needs the merge's commit, which the abort is pinned to, so `GitStatus` gained `mergeHead` (`MERGE_HEAD`, `null` otherwise) rather than a second request. A verb's own words stay while its conflicts do; past them the tree's words take over. A dismissal is remembered per operation and merge commit, so the ten-second re-read does not undo it. Rejected: a separate `git/stoppedMerge` read — one more round trip on every refresh for a field the status read already sits next to.
 - **Changes can be pointed at a folder, and only for the session (#2442).** Open Changes from History opened the focused conversation's folder, which is the wrong checkout when History shows another worktree. The changes view takes an optional `root`; `sameView` ignores it, so there is still one Changes per subject, and opening it again re-points the one on screen (as a plugin's payload is replaced). Opening Changes without a folder points it back at the conversation. The folder is not saved in the layout: after a reload, which History was showing is gone too, and a Changes left on another checkout with nothing on screen to say why is worse than one that follows the conversation. A pointed Changes leaves out the conversation's turn, which is about its own folder.
+
+## A first pairing shows the same six digits on the phone and the desk — 2026-12-02
+
+The phone pins the desk's key from the QR code, so a phone always knows it
+reached this desk. The desk had no such check on the phone: anyone holding the
+pairing code (a photo of the QR, a shared screen) could enrol a key of their
+own and reach **Allow this phone?**, which named only the phone's self-chosen
+name. Now both sides compute `pairingCheckCode` (`packages/crypto`), six
+digits from SHA-256 over a fixed label, the handshake transcript hash and the
+enrolled device key, and the desk shows them beside Allow. The transcript
+covers both ephemeral keys and both nonces, so a second phone using the same
+code has its own transcript and its own key, and the desk shows digits the
+person's phone does not. The check is in the test vectors, so the phone app
+reproduces it from the same bytes.
+
+Each answer is recorded in `audit.ndjson` with the device id, route and grants,
+and without the phone's name or the digits. The phone confirming on its own
+screen as well needs a message the phone app sends; until it does, the
+person's Allow after comparing is the confirmation, and the desk still saves
+nothing without it. Rejected: emoji (harder to read aloud, and the font decides
+how they look), and showing the check before the phone has proved its key
+(the digits would bind nothing).
